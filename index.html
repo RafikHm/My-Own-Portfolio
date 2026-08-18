@@ -1,562 +1,507 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HAMIMI RAFIK | My own Portfolio</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- GSAP for World Class Animations -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<title>Rafik Hamimi — Portfolio</title>
+<meta name="description" content="Rafik Hamimi — Reservoir Engineering student at the Faculty of Hydrocarbons and Chemistry, University of Boumerdes. Building at the intersection of engineering, computation, and creative technology.">
 
-    <style>
-        :root {
-            --accent: #d4d4d8; /* Zinc 300 */
-            --bg: #09090b; /* Zinc 950 */
-            --card: #18181b; /* Zinc 900 */
-        }
+<meta property="og:title" content="Rafik Hamimi — Petroleum Engineering Portfolio">
+<meta property="og:description" content="A cinematic journey from the surface to the reservoir — and the engineer who builds the tools.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/img/01-surface.webp">
 
-        body {
-            background-color: var(--bg);
-            color: #fafafa;
-            font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-            margin: 0;
-        }
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050506'/%3E%3Cpath d='M16 5v22M9 11h14M9 21h14' stroke='%23c1853d' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
 
-        .font-serif { font-family: 'Playfair Display', serif; }
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Loaded non-render-blocking: first paint should not wait on webfonts. -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap"></noscript>
 
-        /* Custom Cursor */
-        #cursor {
-            width: 20px;
-            height: 20px;
-            background: white;
-            border-radius: 50%;
-            position: fixed;
-            pointer-events: none;
-            z-index: 9999;
-            mix-blend-mode: difference;
-            transition: transform 0.1s ease;
-        }
-
-        /* Glassmorphism */
-        .glass {
-            background: rgba(24, 24, 27, 0.7);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        /* Animated Gradient Background */
-        .gradient-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            background: radial-gradient(circle at 50% 50%, #1e1b4b 0%, #09090b 70%);
-            opacity: 0.5;
-        }
-
-        /* Reveal Animations Initial State */
-        .reveal { 
-            opacity: 0; 
-            transform: translateY(30px); 
-            will-change: opacity, transform;
-        }
-
-        /* Project Card Hover */
-        .project-card img {
-            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .project-card:hover img {
-            transform: scale(1.05);
-        }
-
-        /* Chatbot Transitions */
-        #chat-window {
-            transform: translateY(20px) scale(0.95);
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        #chat-window.active {
-            transform: translateY(0) scale(1);
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        /* Page Transitions Fix */
-        .page-container {
-            display: none;
-            opacity: 0;
-            width: 100%;
-        }
-        .page-container.active {
-            display: block;
-            opacity: 1;
-        }
-
-        /* Smooth Scroll */
-        html { scroll-behavior: smooth; }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: var(--bg); }
-        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 10px; }
-        
-        /* Hero Image Adjustment */
-        .hero-img {
-            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.1));
-            max-width: 300px;
-        }
-
-        /* Modal Styles */
-        #project-modal {
-            display: none;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-    </style>
+<link rel="preload" as="image" href="assets/img/01-surface.webp" media="(min-width:768px)">
+<link rel="preload" as="image" href="assets/img/01-surface@m.webp" media="(max-width:767px)">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('has-js');</script>
 </head>
 <body>
 
-    <div id="cursor" class="hidden md:block"></div>
-    <div class="gradient-bg"></div>
+<!-- ═══════════ SVG SPRITE ═══════════
+     The signature is vectorised from the supplied artwork (tools/trace_logo.py)
+     and inlined so it can inherit colour via currentColor — an <img> would be an
+     isolated document and always render black on this dark UI. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark-rh" viewBox="0 0 185 152">
+      <path d="M177.1,145.8C176.7,145.6 176.4,145.3 176.2,144.8C174.8,141.4 172.3,137.8 169.2,134.6C167.1,132.4 162.6,128.5 160.7,127.2C160.3,127.0 159.7,126.6 159.2,126.2C157.1,124.8 153.9,122.7 151.8,121.6C151.1,121.2 150.5,120.9 150.3,120.7C149.5,120.1 141.6,116.2 137.4,114.5C136.8,114.2 136.0,113.8 135.6,113.6C135.3,113.5 134.6,113.2 134.1,113.0C132.9,112.5 131.2,111.9 130.3,111.4C129.8,111.2 129.3,111.0 129.2,111.0C129.1,111.0 128.7,110.8 128.3,110.7C128.0,110.5 127.2,110.2 126.6,109.9C126.1,109.7 125.0,109.3 124.2,109.0C123.5,108.7 122.5,108.3 122.1,108.2C120.0,107.4 118.1,106.7 116.8,106.1C116.1,105.7 115.0,105.3 114.5,105.2C114.0,105.0 112.8,104.5 111.8,104.2C110.7,103.8 109.4,103.3 108.8,103.1C108.1,102.9 106.9,102.4 106.0,102.1C105.1,101.8 104.1,101.4 103.7,101.2C103.3,101.1 101.9,100.6 100.8,100.2C98.3,99.3 93.6,97.6 92.1,97.2C91.5,97.0 90.1,96.5 88.8,96.1C84.9,94.8 81.2,93.6 80.9,93.7C80.6,93.8 80.1,94.6 76.1,101.4C75.3,102.8 74.0,104.9 73.3,106.2C72.5,107.4 71.5,109.1 71.0,109.9C67.7,115.2 64.7,119.8 63.9,120.6C62.8,121.8 62.3,121.6 60.9,119.7C59.8,118.3 59.1,116.7 58.7,115.2C58.5,114.1 58.5,113.9 58.7,113.1C59.0,112.1 60.1,110.1 62.2,106.2C64.0,102.9 66.7,98.0 67.9,95.9C68.4,94.9 69.2,93.5 69.7,92.7C70.5,91.3 70.7,90.8 70.3,90.5C70.1,90.4 67.0,89.5 64.8,89.1C64.2,88.9 63.1,88.7 62.4,88.5C60.5,88.0 57.9,87.8 55.4,87.9C53.1,88.0 47.7,88.9 47.2,89.2C46.8,89.4 46.4,90.0 45.6,91.3C45.4,91.7 45.0,92.3 44.6,92.8C44.3,93.3 43.8,94.1 43.6,94.5C43.3,95.0 42.7,96.0 42.2,96.7C41.7,97.5 40.1,100.0 38.7,102.3C35.8,107.0 32.6,112.0 31.6,113.5C30.8,114.8 28.9,117.8 28.4,118.5C28.2,118.8 27.6,119.7 27.1,120.5C26.6,121.3 25.9,122.4 25.5,123.1C24.8,124.3 22.6,127.6 21.1,129.9C20.6,130.6 18.9,133.2 17.4,135.6C14.7,139.8 14.2,140.5 11.9,143.5C10.9,144.9 10.8,145.0 10.3,145.0C9.8,144.9 9.7,144.8 9.3,144.0C9.1,143.5 8.7,142.4 8.5,141.7C8.0,139.8 8.1,137.4 8.7,135.9C8.9,135.4 10.4,133.0 11.9,130.7C13.5,128.3 14.9,126.2 15.1,125.9C15.3,125.6 16.1,124.3 16.9,122.9C17.7,121.6 18.6,120.1 18.9,119.7C19.4,118.9 19.6,118.6 22.0,114.4C24.1,110.7 25.3,108.8 26.1,107.3C26.5,106.6 27.1,105.7 27.4,105.2C27.7,104.7 28.2,103.8 28.4,103.3C28.7,102.8 29.2,101.9 29.6,101.3C30.5,100.0 31.2,98.7 32.3,96.8C33.6,94.4 34.4,93.0 34.9,92.3C35.1,91.9 35.3,91.4 35.3,91.2C35.3,90.7 35.3,90.7 33.8,90.5C32.9,90.4 31.8,90.2 31.2,90.0C29.2,89.4 27.4,87.8 26.7,86.0C26.3,85.1 26.3,84.9 26.5,84.3C26.8,83.3 28.0,82.1 29.3,81.6C31.0,80.9 33.9,80.7 37.8,81.0L40.9,81.2L41.3,80.8C41.5,80.6 42.0,79.8 42.4,79.1C42.8,78.3 43.4,77.2 43.8,76.6C44.2,75.9 45.1,74.3 45.9,72.8C46.7,71.4 47.8,69.5 48.3,68.6C48.8,67.7 49.9,65.9 50.6,64.6C51.3,63.3 52.1,61.8 52.4,61.3C52.7,60.8 53.0,60.3 53.0,60.3C53.0,60.2 53.4,59.6 53.8,58.9C54.3,58.2 54.8,57.2 55.0,56.8C55.2,56.4 55.8,55.3 56.4,54.2C57.0,53.2 57.9,51.7 58.3,50.8C59.4,48.9 60.9,46.3 61.5,45.5C62.3,44.2 63.5,43.9 65.0,44.4C66.1,44.8 66.7,45.4 67.4,46.7C67.9,47.7 68.1,48.2 68.2,49.7C68.3,50.8 68.4,52.2 68.4,53.0C68.4,54.8 68.4,54.8 65.6,59.3C65.0,60.1 64.3,61.3 64.0,61.8C63.8,62.3 63.2,63.2 62.7,63.9C62.3,64.5 61.8,65.3 61.6,65.7C61.4,66.0 60.8,66.9 60.4,67.6C59.9,68.4 58.1,71.4 56.3,74.3C54.5,77.2 52.8,79.9 52.5,80.3C52.3,80.7 51.9,81.3 51.6,81.6C51.1,82.3 51.0,82.7 51.4,83.0C52.1,83.5 55.2,84.1 58.6,84.3C61.5,84.4 63.3,84.2 72.1,82.4C73.2,82.2 74.4,82.0 74.9,81.9C75.8,81.8 76.2,81.4 77.2,79.7C77.5,79.1 78.2,77.8 78.8,76.9C79.3,75.9 80.2,74.4 80.8,73.4C81.3,72.4 82.2,71.0 82.6,70.1C83.1,69.3 83.7,68.3 83.9,67.9C84.9,66.1 88.0,60.8 90.0,57.4C90.3,56.9 91.0,55.7 91.5,54.8C93.6,51.1 93.9,50.5 95.6,47.7C96.6,46.1 97.6,44.5 97.9,44.2C98.1,43.9 98.9,43.5 99.5,43.2C100.6,42.7 100.8,42.6 102.0,42.7C103.6,42.9 104.0,43.0 105.0,43.8C106.2,44.7 107.3,46.1 107.5,47.0C107.7,47.7 107.6,48.0 107.3,49.2C107.1,50.0 106.8,50.8 106.6,51.2C106.4,51.5 106.2,51.9 106.1,52.0C106.0,52.4 104.0,55.3 102.6,57.2C101.9,58.2 101.1,59.3 100.9,59.7C100.7,60.1 100.1,61.1 99.5,62.0C98.4,63.7 94.6,70.0 93.2,72.5C92.7,73.4 92.1,74.4 91.8,74.8C91.3,75.6 91.2,76.0 91.6,76.1C91.9,76.2 94.3,75.7 94.9,75.4C95.1,75.3 95.9,75.0 96.5,74.8C97.1,74.7 98.4,74.3 99.5,74.0C100.6,73.7 102.3,73.2 103.4,72.9C108.4,71.5 108.5,71.4 113.2,69.7C116.3,68.6 117.1,68.2 118.9,67.4C119.6,67.1 120.2,66.8 120.3,66.8C120.6,66.8 127.1,63.4 129.0,62.3C138.4,56.5 144.8,49.5 147.1,42.6C147.8,40.4 147.8,40.3 148.1,37.9C148.4,35.1 148.1,32.0 147.2,29.5C146.9,28.6 146.5,27.6 146.3,27.3C146.1,27.1 146.0,26.8 146.0,26.7C146.0,26.1 143.0,22.3 141.2,20.8C140.4,20.0 138.3,18.6 137.2,18.1C136.8,17.9 136.0,17.5 135.3,17.1C133.7,16.3 132.1,15.6 130.4,15.0C129.7,14.8 128.4,14.3 127.6,14.0C125.8,13.4 122.9,12.6 121.2,12.2C120.5,12.1 119.4,11.8 118.7,11.7C117.3,11.3 111.1,10.3 108.8,10.0C107.8,9.9 105.8,9.7 104.1,9.5C99.9,9.0 92.0,8.8 86.2,9.0C80.5,9.2 79.4,9.3 75.8,9.7C69.7,10.4 68.7,10.5 67.6,10.7C66.9,10.9 65.9,11.1 65.2,11.2C60.7,11.9 51.6,14.2 47.6,15.7C43.7,17.1 42.4,17.6 41.2,18.1C40.4,18.4 39.5,18.8 39.1,18.9C38.7,19.1 38.2,19.3 37.9,19.5C37.6,19.7 37.1,19.9 36.8,20.0C36.4,20.1 35.6,20.5 34.9,20.9C34.2,21.3 32.8,22.0 31.8,22.5C26.4,25.3 21.0,29.1 17.4,32.5C11.1,38.6 7.9,44.9 7.4,52.2C7.3,53.6 7.4,54.2 7.6,55.0C7.9,56.5 7.9,57.2 7.4,57.2C6.8,57.2 6.2,55.6 6.0,53.6C5.5,48.6 7.1,42.2 9.8,37.9C11.9,34.6 15.9,30.7 21.3,26.7C26.5,22.9 32.6,19.4 39.4,16.4C41.3,15.6 45.5,14.0 45.7,14.0C45.8,14.0 46.4,13.8 47.1,13.5C49.5,12.6 53.4,11.5 57.3,10.5C62.0,9.4 63.5,9.0 64.8,8.8C65.5,8.7 66.3,8.6 66.7,8.5C67.7,8.2 74.7,7.2 77.1,7.0C86.0,6.1 86.9,6.1 97.1,6.1C105.4,6.1 107.4,6.1 109.8,6.4C111.4,6.5 113.9,6.8 115.2,6.9C116.6,7.1 118.0,7.3 118.4,7.3C118.8,7.4 119.8,7.6 120.8,7.7C124.4,8.3 130.6,9.8 132.4,10.5C132.7,10.6 133.4,10.8 133.9,11.0C134.5,11.2 135.3,11.5 135.8,11.7C136.3,11.9 137.4,12.3 138.1,12.6C138.8,12.9 140.1,13.5 140.9,14.0C141.7,14.4 142.6,14.8 142.7,14.9C143.8,15.3 148.2,18.5 150.0,20.3C152.7,22.8 155.6,27.2 156.2,29.6C156.3,30.0 156.5,30.6 156.6,30.9C157.1,31.8 157.5,35.4 157.4,37.5C157.2,41.7 156.5,44.3 154.8,47.8C153.3,50.8 152.9,51.4 150.4,54.5C149.6,55.5 146.3,58.5 144.5,60.0C143.3,61.0 138.6,64.1 137.1,64.9C135.1,66.1 129.8,68.7 128.5,69.3C127.9,69.5 126.9,69.9 126.3,70.1C125.7,70.3 125.2,70.6 125.1,70.7C125.0,70.8 124.4,71.0 123.7,71.2C123.1,71.5 121.9,71.9 121.2,72.2C117.8,73.4 116.0,74.0 110.3,75.7C107.7,76.4 100.4,78.3 98.0,78.9C95.1,79.5 90.0,80.7 88.8,81.0C88.1,81.2 88.2,81.1 86.3,84.2C84.6,86.9 84.2,87.7 84.2,87.8C84.2,87.9 83.9,88.4 83.6,88.8C82.8,89.9 82.8,90.5 83.3,90.8C83.9,91.0 85.0,91.4 86.8,91.9C87.5,92.1 88.4,92.4 88.8,92.6C89.2,92.7 91.5,93.5 93.8,94.2C100.3,96.4 105.2,98.1 109.9,100.0C112.5,101.0 113.3,101.3 114.5,101.8C115.1,102.0 116.0,102.4 116.4,102.6C117.7,103.2 119.1,103.8 121.1,104.6C122.1,105.0 123.0,105.4 123.1,105.5C123.2,105.6 123.5,105.7 123.9,105.8C124.3,105.9 124.9,106.2 125.3,106.4C125.7,106.6 126.5,107.0 127.0,107.2C127.5,107.5 128.7,108.0 129.7,108.4C130.6,108.8 131.6,109.3 131.9,109.5C132.2,109.7 132.6,109.8 132.8,109.9C133.5,110.1 145.3,116.0 148.4,117.7C152.0,119.7 152.4,119.9 153.8,120.7C154.3,121.0 155.0,121.4 155.2,121.6C156.6,122.4 160.9,125.3 163.3,127.2C168.5,131.1 174.8,137.2 177.2,140.6C178.2,142.0 179.0,143.7 179.0,144.4C179.0,145.0 178.5,145.7 177.9,145.9C177.7,145.9 177.3,145.9 177.1,145.8ZM73.2,86.5C73.9,85.7 74.0,85.1 73.5,85.0C73.0,84.9 69.3,86.2 69.3,86.4C69.3,86.7 69.6,86.9 70.6,87.1C72.2,87.5 72.5,87.4 73.2,86.5Z" fill="currentColor" fill-rule="evenodd"/>
+    </symbol>
 
-    <!-- Navigation -->
-    <nav class="fixed top-0 w-full z-50 px-6 py-6 flex justify-between items-center glass border-b-0">
-        <div class="text-xl font-bold tracking-tighter uppercase italic font-serif cursor-pointer" onclick="navigateTo('home')">Portfolio</div>
-        <div class="hidden md:flex gap-8 text-sm uppercase tracking-widest font-semibold opacity-70">
-            <a href="javascript:void(0)" onclick="navigateTo('all-projects')" class="hover:text-white transition-opacity">Projects</a>
-            <a href="#about" onclick="navigateTo('home')" class="hover:text-white transition-opacity">Background</a>
-            <a href="#services" onclick="navigateTo('home')" class="hover:text-white transition-opacity">Skills</a>
-            <a href="#contact" onclick="navigateTo('home')" class="hover:text-white transition-opacity">Contact</a>
-        </div>
-        <button onclick="document.getElementById('contact').scrollIntoView(); navigateTo('home')" class="bg-white text-black px-5 py-2 rounded-full text-xs font-bold uppercase tracking-tighter hover:scale-105 transition-transform">
-            Get in Touch
-        </button>
-    </nav>
+    <!-- Lucide-style: 24x24, 2px stroke, round caps -->
+    <symbol id="i-engineering" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 20h18"/><path d="M6 20V9l6-4 6 4v11"/>
+      <path d="M10 20v-5h4v5"/><path d="M6 12h12"/>
+    </symbol>
+    <symbol id="i-geology" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 8c3-2 6-2 10 0s7 2 10 0"/>
+      <path d="M2 13c3-2 6-2 10 0s7 2 10 0"/>
+      <path d="M2 18c3-2 6-2 10 0s7 2 10 0"/>
+    </symbol>
+    <symbol id="i-technology" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/>
+    </symbol>
+    <symbol id="i-cad" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2 3 7v10l9 5 9-5V7Z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/>
+    </symbol>
+  </defs>
+</svg>
 
-    <!-- HOME PAGE -->
-    <main id="home-page" class="page-container active">
-        <!-- Hero Section -->
-        <section class="h-screen flex flex-col justify-center items-center text-center px-6 relative">
-            <div class="hero-content flex flex-col md:flex-row items-center gap-8 md:gap-16">
-                <div class="text-center md:text-left">
-                    <p class="text-zinc-500 uppercase tracking-[0.3em] text-xs mb-4 reveal">Reservoir Engineer & UI/UX devloper</p>
-                    <h1 class="text-6xl md:text-8xl font-serif mb-8 leading-tight reveal">
-                        Hamimi Rafik<br><span class="italic text-zinc-400">Abdelmoula</span>
-                    </h1>
-                    <div class="flex gap-4 justify-center md:justify-start reveal">
-                        <a href="javascript:void(0)" onclick="navigateTo('all-projects')" class="bg-white text-black px-8 py-4 rounded-full font-bold flex items-center gap-2 hover:gap-4 transition-all">
-                            View Portfolio <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                        </a>
-                    </div>
-                </div>
-                
-                <div class="reveal">
-                    <img src="rafik.png" alt="Hamimi Rafik" class="hero-img rounded-2xl grayscale hover:grayscale-0 transition-all duration-700" onerror="this.src='https://ui-avatars.com/api/?name=Rafik&background=18181b&color=fff&size=300'">
-                </div>
-            </div>
-            
-            <div class="absolute bottom-10 animate-bounce opacity-30">
-                <i data-lucide="chevron-down"></i>
-            </div>
-        </section>
+<!-- ═══════════ PRELOADER ═══════════ -->
+<div id="preloader" aria-hidden="true">
+  <div class="pre-inner">
+    <div class="pre-label">Petroleum Engineering × Creative Technology</div>
+    <svg class="pre-mark" viewBox="0 0 185 152" aria-hidden="true"><use href="#mark-rh"/></svg>
+    <div class="pre-name">RAFIK HAMIMI</div>
+    <div class="pre-bar"><span></span></div>
+    <div class="pre-count">000</div>
+  </div>
+</div>
 
-        <!-- Portfolio Preview Section -->
-        <section id="work" class="py-24 px-6 md:px-24">
-            <div class="flex justify-between items-end mb-16">
-                <div>
-                    <h2 class="text-4xl md:text-6xl font-serif reveal"> My Projects.</h2>
-                    <p class="text-zinc-500 mt-4 reveal">Where engineering precision meets digital innovation</p>
-                </div>
-            </div>
+<!-- ═══════════ PERSISTENT LAYERS ═══════════ -->
+<canvas id="journey-canvas" aria-hidden="true"></canvas>
+<div id="scrim" aria-hidden="true"></div>
+<div id="grain" aria-hidden="true"></div>
+<div id="vignette" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"><span></span></div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <div class="project-card group cursor-pointer reveal" onclick="navigateTo('all-projects')">
-                    <div class="overflow-hidden rounded-2xl aspect-[4/3] bg-zinc-900 mb-6 relative">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-end p-8">
-                            <span class="text-white font-bold tracking-widest text-xs">VIEW ALL PROJECTS</span>
-                        </div>
-                        <img src="Python.jpg" alt="Python App" class="w-full h-full object-cover grayscale group-hover:grayscale-0" onerror="this.src='https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=800'">
-                    </div>
-                    <h3 class="text-2xl font-serif">Z-Factor Calculator</h3>
-                    <p class="text-zinc-500 text-sm mt-2">Desktop Python Application • Gas Properties Analysis</p>
-                </div>
+<!-- Depth HUD — reads out through the descent -->
+<aside id="hud" aria-hidden="true">
+  <div class="hud-act"><span id="hud-index">00</span><i></i><span id="hud-name">SURFACE</span></div>
+  <div class="hud-depth"><b id="hud-depth-val">0</b><em>m TVD</em></div>
+</aside>
 
-                <div class="project-card group cursor-pointer reveal" onclick="navigateTo('all-projects')">
-                    <div class="overflow-hidden rounded-2xl aspect-[4/3] bg-zinc-900 mb-6 relative">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-end p-8">
-                            <span class="text-white font-bold tracking-widest text-xs">VIEW ALL PROJECTS</span>
-                        </div>
-                        <img src="https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&q=80&w=1200" alt="Web Design" class="w-full h-full object-cover grayscale group-hover:grayscale-0">
-                    </div>
-                    <h3 class="text-2xl font-serif">Modern UI/UX Designs</h3>
-                    <p class="text-zinc-500 text-sm mt-2">Frontend Development • GSAP / Tailwind</p>
-                </div>
-            </div>
-        </section>
+<!-- ═══════════ NAV ═══════════ -->
+<header id="nav">
+  <a class="nav-mark" href="#top" data-scroll aria-label="Rafik Hamimi — home">
+    <svg class="mark-glyph" viewBox="0 0 185 152" aria-hidden="true"><use href="#mark-rh"/></svg>
+    <span class="mark-text">Rafik Hamimi</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#act-pivot" data-scroll>Engineering</a>
+    <a href="#act-rafik" data-scroll>About</a>
+    <a href="#act-projects" data-scroll>Projects</a>
+    <a href="#act-skills" data-scroll>Skills</a>
+  </nav>
+  <a class="nav-cta" href="#act-contact" data-scroll>Contact</a>
+  <button id="nav-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
+</header>
 
-        <!-- About Section -->
-        <section id="about" class="py-32 bg-zinc-900/50">
-            <div class="max-w-4xl mx-auto px-6 text-center">
-                <h2 class="text-zinc-500 uppercase tracking-widest text-xs mb-8 reveal">My Academic Journey.</h2>
-                <p class="text-2xl md:text-4xl font-serif leading-relaxed reveal">
-                    Currently pursuing my 3rd year at the <span class="italic text-zinc-400">University of Boumerdes</span>, specializing in Reservoir Engineering at the Faculty of Hydrocarbons and Chemistry.
-                </p>
-                <div class="mt-12 flex justify-center gap-12 text-zinc-400 font-semibold reveal">
-                    <div class="flex flex-col"><span class="text-white text-3xl">3rd</span> Year Univ.</div>
-                    <div class="flex flex-col"><span class="text-white text-3xl">FHC</span> Faculty</div>
-                    <div class="flex flex-col"><span class="text-white text-3xl">Python</span> Dev.</div>
-                </div>
-            </div>
-        </section>
+<div id="mobile-menu" aria-hidden="true">
+  <a href="#act-pivot" data-scroll>Engineering</a>
+  <a href="#act-rafik" data-scroll>About</a>
+  <a href="#act-projects" data-scroll>Projects</a>
+  <a href="#act-skills" data-scroll>Skills</a>
+  <a href="#act-contact" data-scroll>Contact</a>
+</div>
 
-        <!-- Services -->
-        <section id="services" class="py-24 px-6 md:px-24">
-            <h2 class="text-4xl md:text-6xl font-serif mb-16 reveal">Core Competencies.</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <div class="glass p-8 rounded-3xl reveal border-zinc-800 hover:border-zinc-500 transition-colors">
-                    <i data-lucide="terminal" class="mb-6 w-8 h-8 text-zinc-400"></i>
-                    <h3 class="text-lg font-bold mb-2">Python</h3>
-                    <p class="text-zinc-500 text-sm">Intermediate scripting for engineering calculations and desktop applications.</p>
-                </div>
-                <div class="glass p-8 rounded-3xl reveal border-zinc-800 hover:border-zinc-500 transition-colors">
-                    <i data-lucide="layout" class="mb-6 w-8 h-8 text-zinc-400"></i>
-                    <h3 class="text-lg font-bold mb-2">UI/UX Design</h3>
-                    <p class="text-zinc-500 text-sm">Crafting clean web interfaces with HTML, CSS, and modern JavaScript.</p>
-                </div>
-                <div class="glass p-8 rounded-3xl reveal border-zinc-800 hover:border-zinc-500 transition-colors">
-                    <i data-lucide="box" class="mb-6 w-8 h-8 text-zinc-400"></i>
-                    <h3 class="text-lg font-bold mb-2">SolidWorks</h3>
-                    <p class="text-zinc-500 text-sm">Computer-aided design and 3D modeling for technical equipment.</p>
-                </div>
-                <div class="glass p-8 rounded-3xl reveal border-zinc-800 hover:border-zinc-500 transition-colors">
-                    <i data-lucide="droplet" class="mb-6 w-8 h-8 text-zinc-400"></i>
-                    <h3 class="text-lg font-bold mb-2">Reservoir Eng.</h3>
-                    <p class="text-zinc-500 text-sm">Deep focus on hydrocarbon properties and reservoir modeling.</p>
-                </div>
-            </div>
-        </section>
+<main id="top">
 
-        <!-- Contact Section -->
-        <section id="contact" class="py-32 px-6 md:px-24 border-t border-zinc-900 bg-zinc-950/50">
-            <div class="max-w-6xl mx-auto">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-20">
-                    <div class="space-y-8">
-                        <div class="reveal">
-                            <span class="text-zinc-500 uppercase tracking-[0.3em] text-xs">Available for Collaborations</span>
-                            <h2 class="text-6xl md:text-8xl font-serif mt-4 leading-none">Let's <span class="italic text-zinc-400">Connect</span>.</h2>
-                        </div>
-                        <p class="text-zinc-400 text-lg reveal max-w-md">Whether it's a reservoir engineering challenge or a creative digital project, I'm always open to discussing new ideas.</p>
-                        
-                        <div class="flex gap-6 reveal">
-                            <a href="#" class="w-12 h-12 rounded-full glass flex items-center justify-center hover:bg-white hover:text-black transition-all duration-300">
-                                <i data-lucide="linkedin" class="w-5 h-5"></i>
-                            </a>
-                            <a href="https://www.instagram.com/ixsusix?igsh=NXQza3ozMXZ6cDBr" target="_blank" class="w-12 h-12 rounded-full glass flex items-center justify-center hover:bg-white hover:text-black transition-all duration-300">
-                                <i data-lucide="instagram" class="w-5 h-5"></i>
-                            </a>
-                            <a href="mailto:lsifer795@gmail.com" class="w-12 h-12 rounded-full glass flex items-center justify-center hover:bg-white hover:text-black transition-all duration-300">
-                                <i data-lucide="mail" class="w-5 h-5"></i>
-                            </a>
-                        </div>
-                        <div class="pt-8 border-t border-zinc-900 reveal">
-                            <div class="flex items-center gap-4 text-zinc-500">
-                                <i data-lucide="map-pin" class="w-4 h-4"></i>
-                                <span class="text-sm uppercase tracking-widest">Bouira, Algeria</span>
-                            </div>
-                        </div>
-                    </div>
+  <!-- ═══════════ ACT 00 — SURFACE ═══════════ -->
+  <section class="act act-surface" id="act-surface" data-act="00" data-act-name="SURFACE" data-depth="0">
+    <div class="surface-plate">
+      <picture>
+        <source media="(max-width:767px)" srcset="assets/img/01-surface@m.webp">
+        <img src="assets/img/01-surface.webp" width="1584" height="672" alt="A lone drilling structure on the horizon of an Algerian desert plateau at last light." fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <div class="surface-fade"></div>
 
-                    <div class="reveal">
-                        <div class="glass p-8 md:p-12 rounded-[2.5rem] border-zinc-800 shadow-2xl relative overflow-hidden">
-                            <form id="contact-form" class="space-y-6 relative z-10">
-                                <div class="space-y-2">
-                                    <label class="text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-bold ml-1">Full Name</label>
-                                    <input type="text" placeholder="Your Name" required class="w-full bg-zinc-900/50 border border-zinc-800 rounded-2xl px-6 py-4 focus:outline-none focus:border-zinc-400 transition-all">
-                                </div>
-                                <div class="space-y-2">
-                                    <label class="text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-bold ml-1">Email</label>
-                                    <input type="email" placeholder="example@gmail.com" required class="w-full bg-zinc-900/50 border border-zinc-800 rounded-2xl px-6 py-4 focus:outline-none focus:border-zinc-400 transition-all">
-                                </div>
-                                <div class="space-y-2">
-                                    <label class="text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-bold ml-1">Message</label>
-                                    <textarea rows="4" placeholder="How can I help you?" required class="w-full bg-zinc-900/50 border border-zinc-800 rounded-2xl px-6 py-4 focus:outline-none focus:border-zinc-400 transition-all"></textarea>
-                                </div>
-                                <button type="submit" class="group w-full bg-white text-black font-bold py-5 rounded-2xl hover:bg-zinc-200 transition-all flex items-center justify-center gap-3">
-                                    <span class="uppercase tracking-widest text-sm">Send Message</span>
-                                    <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
-                                </button>
-                                <div id="form-feedback" class="text-center text-xs uppercase tracking-widest text-zinc-500 opacity-0 transition-opacity">Message sent!</div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Footer -->
-        <footer class="py-12 border-t border-zinc-900 px-6 md:px-24 flex flex-col md:flex-row justify-between items-center gap-8 opacity-50 text-[10px] uppercase tracking-widest">
-            <p>© 2024 Hamimi Rafik Abdelmoula</p>
-            <div class="flex gap-8">
-                <span>Faculty of Hydrocarbons and Chemistry</span>
-                <span>University of Boumerdes</span>
-            </div>
-            <p>Engineering & Design</p>
-        </footer>
-    </main>
-
-    <!-- ALL PROJECTS PAGE -->
-    <main id="all-projects-page" class="page-container py-32 px-6 md:px-24">
-        <div class="max-w-7xl mx-auto">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-20 gap-8">
-                <div class="reveal">
-                    <button onclick="navigateTo('home')" class="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors uppercase tracking-widest text-xs mb-8">
-                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Home
-                    </button>
-                    <h2 class="text-6xl md:text-8xl font-serif leading-none">All <span class="italic text-zinc-400">Projects</span>.</h2>
-                </div>
-                <p class="text-zinc-500 max-w-sm reveal">A comprehensive look at my work across engineering and design.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Project 1 -->
-                <div class="project-card glass p-4 rounded-[2rem] reveal cursor-pointer group" onclick="openModal('z-factor')">
-                    <div class="overflow-hidden rounded-2xl aspect-video bg-zinc-900 mb-6 relative">
-                        <img src="Z.PNG" class="w-full h-full object-cover grayscale group-hover:grayscale-0" onerror="this.src='https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=800'">
-                    </div>
-                    <div class="px-2 pb-4">
-                        <span class="text-[10px] uppercase tracking-widest text-zinc-500">Desktop Engineering</span>
-                        <h3 class="text-xl font-serif mt-1">Z-Factor Calculator</h3>
-                    </div>
-                </div>
-
-                <!-- Project 2 -->
-                <div class="project-card glass p-4 rounded-[2rem] reveal cursor-pointer group" onclick="openModal('ui-ux')">
-                    <div class="overflow-hidden rounded-2xl aspect-video bg-zinc-900 mb-6 relative">
-                        <img src="Portfolio.PNG" class="w-full h-full object-cover grayscale group-hover:grayscale-0" onerror="this.src='https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?q=80&w=800'">
-                    </div>
-                    <div class="px-2 pb-4">
-                        <span class="text-[10px] uppercase tracking-widest text-zinc-500">Frontend Design</span>
-                        <h3 class="text-xl font-serif mt-1">Personal Portfolio</h3>
-                    </div>
-                </div>
-
-                <!-- Project 3 -->
-                <div class="project-card glass p-4 rounded-[2rem] reveal cursor-pointer group" onclick="openModal('reservoir')">
-                    <div class="overflow-hidden rounded-2xl aspect-video bg-zinc-900 mb-6 relative">
-                        <img src="Elevate.PNG" class="w-full h-full object-cover grayscale group-hover:grayscale-0" onerror="this.src='https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800'">
-                    </div>
-                    <div class="px-2 pb-4">
-                        <span class="text-[10px] uppercase tracking-widest text-zinc-500">Web Development</span>
-                        <h3 class="text-xl font-serif mt-1">Elevate Business Website</h3>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- Modal remains unchanged in structure -->
-    <div id="project-modal" class="fixed inset-0 z-[100] glass flex items-center justify-center p-6">
-        <div class="bg-zinc-950 w-full max-w-4xl rounded-[3rem] border border-zinc-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div class="p-8 border-b border-zinc-900 flex justify-between items-center">
-                <h4 id="modal-title" class="text-3xl font-serif">Project Title</h4>
-                <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-zinc-900 flex items-center justify-center hover:bg-white hover:text-black transition-all">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="flex-1 overflow-y-auto p-8 md:p-12">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                    <div id="modal-image" class="rounded-3xl aspect-[4/3] bg-zinc-900 overflow-hidden">
-                        <img src="" class="w-full h-full object-cover">
-                    </div>
-                    <div class="space-y-6">
-                        <div>
-                            <span class="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">The Challenge</span>
-                            <p id="modal-desc" class="text-zinc-400 mt-2 leading-relaxed"></p>
-                        </div>
-                        <div>
-                            <span class="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Technologies</span>
-                            <div id="modal-tech" class="flex flex-wrap gap-2 mt-3"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="hero">
+      <svg class="hero-mark" viewBox="0 0 185 152" role="img"
+           aria-label="Rafik Hamimi signature monogram"><use href="#mark-rh"/></svg>
+      <h1 class="hero-name">
+        <span class="line"><span>RAFIK HAMIMI</span></span>
+      </h1>
+      <p class="hero-discipline"><span class="rule"></span>Petroleum Engineering<span class="rule"></span></p>
+      <p class="hero-statement">Building at the intersection of engineering, computation, and creative technology.</p>
     </div>
 
-    <!-- Chatbot remains unchanged -->
-    <div class="fixed bottom-6 right-6 z-[100]">
-        <div id="chat-window" class="absolute bottom-20 right-0 w-[350px] max-w-[90vw] glass rounded-3xl overflow-hidden shadow-2xl flex flex-col">
-            <div class="p-6 bg-white text-black flex justify-between items-center">
-                <div>
-                    <h4 class="font-bold">Rafik's Bot</h4>
-                    <p class="text-[10px] uppercase opacity-60">Online • Engineering Support</p>
-                </div>
-                <button onclick="toggleChat()" class="p-2 hover:bg-black/5 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <div id="chat-messages" class="h-80 overflow-y-auto p-6 space-y-4 flex flex-col text-sm">
-                <div class="bg-zinc-800 self-start p-3 rounded-2xl rounded-bl-none max-w-[80%]">
-                    Hello! I'm Rafik's assistant. How can I help you today?
-                </div>
-            </div>
-            <div class="p-4 border-t border-zinc-800 flex gap-2">
-                <input id="chat-input" type="text" placeholder="Type a message..." class="flex-1 bg-zinc-900 border border-zinc-800 rounded-full px-4 py-2 text-xs focus:outline-none">
-                <button onclick="sendMessage()" class="bg-white text-black p-2 rounded-full"><i data-lucide="send" class="w-4 h-4"></i></button>
-            </div>
+    <div class="hero-foot">
+      <div class="coord"><b>Bouira, Algeria</b><em>36.3752° N, 3.9020° E</em></div>
+      <a class="scroll-cue" href="#act-descent" data-scroll>
+        <span>Begin descent</span>
+        <i class="cue-line"></i>
+      </a>
+      <div class="coord right"><b>University of Boumerdes</b><em>Faculty of Hydrocarbons &amp; Chemistry</em></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ THE JOURNEY — one continuous shader, three chapters ═══════════ -->
+  <div id="journey-track">
+
+    <!-- ACT 01 — DESCENT -->
+    <section class="act chapter" id="act-descent" data-act="01" data-act-name="DESCENT" data-depth="3200">
+      <div class="chapter-stage">
+        <div class="chapter-copy">
+          <p class="eyebrow"><span class="idx">01</span>Descent</p>
+          <h2 class="chapter-head">Everything<br>begins<br><em>below.</em></h2>
+          <p class="chapter-body">Three thousand metres of rock separate the surface from the reservoir. Sandstone. Shale. Limestone. Each layer a record of time, each one a problem to be drilled, cased, and understood.</p>
         </div>
-        <button onclick="toggleChat()" class="w-16 h-16 bg-white text-black rounded-full flex items-center justify-center shadow-xl hover:scale-110 transition-transform">
-            <i data-lucide="message-square"></i>
-        </button>
+
+        <!-- Reads against the live shaft rendered behind it -->
+        <ul class="formation-rail" aria-hidden="true">
+          <li data-at="0.10"><span class="fr-tick"></span><b>Surface casing</b><em>0 – 400 m</em></li>
+          <li data-at="0.32"><span class="fr-tick"></span><b>Shale sequence</b><em>400 – 1 400 m</em></li>
+          <li data-at="0.58"><span class="fr-tick"></span><b>Carbonate</b><em>1 400 – 2 400 m</em></li>
+          <li data-at="0.84"><span class="fr-tick"></span><b>Reservoir top</b><em>≈ 3 200 m</em></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ACT 02 — RESERVOIR -->
+    <section class="act chapter" id="act-reservoir" data-act="02" data-act-name="RESERVOIR" data-depth="3200">
+      <div class="chapter-stage">
+        <div class="chapter-copy left">
+          <p class="eyebrow"><span class="idx">02</span>Reservoir</p>
+          <h2 class="chapter-head">Rock that<br><em>holds</em><br>a fluid.</h2>
+          <p class="chapter-body">A reservoir is not a cavern. It is solid stone whose grains never quite touched — and in the space between them, under pressure and heat, sits everything worth producing.</p>
+        </div>
+
+        <!-- Phase key, pointing into the pore network behind -->
+        <ul class="phase-key" aria-label="Fluids held in the pore space">
+          <li class="pk-gas"><i></i><b>Gas</b><em>Rides highest — lowest density</em></li>
+          <li class="pk-oil"><i></i><b>Oil</b><em>The producible column</em></li>
+          <li class="pk-water"><i></i><b>Formation water</b><em>Wets the grain surfaces</em></li>
+        </ul>
+
+        <dl class="petro-data">
+          <div><dt>Porosity</dt><dd><b data-count="18">0</b><em>%</em></dd></div>
+          <div><dt>Permeability</dt><dd><b data-count="120">0</b><em>mD</em></dd></div>
+          <div><dt>Saturation</dt><dd><b data-count="76">0</b><em>% S<sub>o</sub></em></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ACT 03 — FLOW -->
+    <section class="act chapter" id="act-flow" data-act="03" data-act-name="FLOW" data-depth="3200">
+      <div class="chapter-stage">
+        <div class="chapter-copy">
+          <p class="eyebrow"><span class="idx">03</span>Flow</p>
+          <h2 class="chapter-head">Pressure<br>writes the<br><em>path.</em></h2>
+          <p class="chapter-body">Drop the pressure at the wellbore and the reservoir answers. Oil creeps through the pore throats; gas moves ahead of it, lighter and faster. The rock decides how much, and how quickly.</p>
+
+          <div class="darcy">
+            <div class="darcy-eq">q&nbsp;=&nbsp;<span class="frac"><i>k·A·Δp</i><i>μ·L</i></span></div>
+            <p class="darcy-note">Darcy's law — the rate a porous medium will give up its fluid.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Labels the live cross-section rendered behind: rock and pore network
+           at the edges, perforations at the casing, production up the bore. -->
+      <div class="flow-key" aria-label="Production path from reservoir rock to surface">
+        <div class="fk-up"><span>To surface</span><i></i></div>
+        <ol class="fk-chain">
+          <li><span class="fk-n">01</span>Reservoir rock</li>
+          <li><span class="fk-n">02</span>Pore network</li>
+          <li><span class="fk-n">03</span>Perforations</li>
+          <li><span class="fk-n">04</span>Wellbore</li>
+        </ol>
+        <div class="fk-legend">
+          <span class="fk-oil">Oil</span>
+          <span class="fk-gas">Gas</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════ ACT 04 — PRODUCTION ═══════════ -->
+  <section class="act act-production" id="act-production" data-act="04" data-act-name="PRODUCTION" data-depth="0">
+    <div class="prod-plate">
+      <picture>
+        <source media="(max-width:767px)" srcset="assets/img/05-production@m.webp">
+        <img src="assets/img/05-production.webp" width="1584" height="672" alt="A minimal wellhead, flowline and separator on desert ground at dusk." loading="lazy" decoding="async">
+      </picture>
     </div>
 
-    <script>
-        lucide.createIcons();
-        gsap.registerPlugin(ScrollTrigger);
+    <div class="prod-copy">
+      <p class="eyebrow"><span class="idx">04</span>Production</p>
+      <h2 class="chapter-head">Back to<br>the <em>surface.</em></h2>
+      <p class="chapter-body">What the reservoir releases arrives as one stream. Separating it — oil, gas, water — is where the engineering becomes measurable.</p>
+    </div>
 
-        const cursor = document.getElementById('cursor');
-        document.addEventListener('mousemove', (e) => {
-            gsap.to(cursor, {
-                x: e.clientX - 10,
-                y: e.clientY - 10,
-                duration: 0.1,
-                ease: 'power2.out'
-            });
-        });
+    <!-- Animated process diagram: drawn on scroll -->
+    <div class="flow-diagram" aria-label="Production flow: wellhead to separator to oil, gas and water streams">
+      <svg viewBox="0 0 1000 200" preserveAspectRatio="xMidYMid meet" role="img">
+        <path class="fd-line" d="M60 140 L60 92 L300 92" />
+        <path class="fd-line" d="M300 92 L470 92" />
+        <path class="fd-line fd-gas" d="M620 92 L760 92 L760 40 L940 40" />
+        <path class="fd-line fd-oil" d="M620 100 L800 100 L800 118 L940 118" />
+        <path class="fd-line fd-water" d="M620 108 L740 108 L740 172 L940 172" />
+        <rect class="fd-box" x="470" y="66" width="150" height="60" rx="30" />
+        <circle class="fd-node" cx="60" cy="140" r="6" />
+        <g class="fd-labels">
+          <text x="60" y="176">WELLHEAD</text>
+          <text x="545" y="152" text-anchor="middle">SEPARATOR</text>
+          <text x="946" y="34">GAS</text>
+          <text x="946" y="112">OIL</text>
+          <text x="946" y="166">WATER</text>
+        </g>
+      </svg>
+    </div>
+  </section>
 
-        function navigateTo(pageId) {
-            const current = document.querySelector('.page-container.active');
-            const target = document.getElementById(pageId + '-page');
-            if (current === target) return;
+  <!-- ═══════════ ACT 05 — THE PIVOT: ENGINEERING × CODE ═══════════ -->
+  <section class="act act-pivot" id="act-pivot" data-act="05" data-act-name="ENGINEERING" data-depth="0">
+    <p class="eyebrow center"><span class="idx">05</span>Engineering × Code</p>
+    <h2 class="pivot-head">
+      <span class="line"><span>The reservoir taught me</span></span>
+      <span class="line"><span>to think in <em>systems.</em></span></span>
+      <span class="line"><span>Code let me <em>build</em> them.</span></span>
+    </h2>
+    <p class="pivot-body">Correlations, pressure regimes, phase behaviour — the work of reservoir engineering is computation long before it is anything else. So I started writing the tools instead of only using them.</p>
+  </section>
 
-            window.scrollTo({ top: 0, behavior: 'instant' });
+  <!-- ═══════════ ACT 06 — RAFIK ═══════════ -->
+  <section class="act act-rafik" id="act-rafik" data-act="06" data-act-name="RAFIK" data-depth="0">
+    <div class="rafik-grid">
+      <!-- The existing asset is a stylised avatar, not a photograph, so it is
+           framed as a profile card rather than a cinematic portrait. Swap the
+           two files below for a real photo and the treatment still holds. -->
+      <figure class="rafik-portrait" data-parallax="0.08">
+        <div class="rp-frame">
+          <picture>
+            <source media="(max-width:767px)" srcset="assets/img/rafik@m.webp">
+            <img src="assets/img/rafik.webp" width="900" height="1350" alt="Rafik Hamimi's personal avatar." loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <figcaption>
+          <b>Hamimi Rafik Abdelmoula</b>
+          <em>Reservoir Engineering · Boumerdes</em>
+        </figcaption>
+      </figure>
 
-            gsap.to(current, {
-                opacity: 0,
-                y: 10,
-                duration: 0.3,
-                onComplete: () => {
-                    current.classList.remove('active');
-                    target.classList.add('active');
-                    gsap.fromTo(target, { opacity: 0, y: 20 }, {
-                        opacity: 1,
-                        y: 0,
-                        duration: 0.5,
-                        onComplete: () => {
-                            ScrollTrigger.refresh();
-                            initReveals();
-                        }
-                    });
-                }
-            });
-        }
+      <div class="rafik-copy">
+        <p class="eyebrow"><span class="idx">06</span>The Engineer</p>
+        <h2 class="rafik-name">Hamimi Rafik<br><em>Abdelmoula</em></h2>
+        <p class="rafik-lead">Fourth-year Reservoir Engineering student at the Faculty of Hydrocarbons and Chemistry, University of Boumerdes.</p>
+        <p class="rafik-body">I work on the computational side of petroleum engineering — building desktop tools for gas property analysis — and on the design side of the web, where the same instinct for structure applies to interfaces instead of formations.</p>
 
-        function initReveals() {
-            const page = document.querySelector('.page-container.active');
-            const reveals = page.querySelectorAll('.reveal');
-            reveals.forEach(el => {
-                gsap.to(el, {
-                    scrollTrigger: {
-                        trigger: el,
-                        start: 'top 90%',
-                        toggleActions: 'play none none none'
-                    },
-                    opacity: 1,
-                    y: 0,
-                    duration: 1,
-                    ease: 'power3.out'
-                });
-            });
-        }
+        <ul class="rafik-facts">
+          <li><b>4th</b><em>Year, Reservoir Engineering</em></li>
+          <li><b>FHC</b><em>Faculty of Hydrocarbons &amp; Chemistry</em></li>
+          <li><b>UMBB</b><em>University of Boumerdes</em></li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
-        const projects = {
-            'z-factor': {
-                title: 'Z-Factor Calculator',
-                desc: 'A robust desktop application built to calculate gas compressibility factors (Z).',
-                image: 'Z.PNG',
-                tech: ['Python', 'NumPy', 'Matplotlib']
-            },
-            'ui-ux': {
-                title: 'Personal Portfolio',
-                desc: 'A design study on integrating engineering aesthetics into modern web experiences.',
-                image: 'Portfolio.PNG',
-                tech: ['CSS', 'GSAP', 'Lucide']
-            },
-            'reservoir': {
-                title: 'Business Website',
-                desc: 'Modern and professional website for business or work with AI integration.',
-                image: 'Elevate.PNG',
-                tech: ['HTML', 'Tailwind', 'JS']
-            }
-        };
+  <!-- ═══════════ ACT 07 — PROJECTS ═══════════ -->
+  <section class="act act-projects" id="act-projects" data-act="07" data-act-name="PROJECTS" data-depth="0">
+    <header class="section-head">
+      <p class="eyebrow"><span class="idx">07</span>Selected Work</p>
+      <h2 class="section-title">Built, not<br><em>described.</em></h2>
+    </header>
 
-        function openModal(id) {
-            const data = projects[id];
-            document.getElementById('modal-title').textContent = data.title;
-            document.getElementById('modal-desc').textContent = data.desc;
-            document.getElementById('modal-image').querySelector('img').src = data.image;
-            const techContainer = document.getElementById('modal-tech');
-            techContainer.innerHTML = '';
-            data.tech.forEach(t => {
-                const tag = document.createElement('span');
-                tag.className = 'px-3 py-1 rounded-full glass text-[9px] uppercase tracking-widest text-zinc-300';
-                tag.textContent = t;
-                techContainer.appendChild(tag);
-            });
-            const modal = document.getElementById('project-modal');
-            modal.style.display = 'flex';
-            gsap.to(modal, { opacity: 1, duration: 0.3 });
-            document.body.style.overflow = 'hidden';
-        }
+    <!-- Featured: Z-Factor -->
+    <article class="feature">
+      <div class="feature-visual">
+        <div class="zchart">
+          <canvas id="z-canvas" aria-label="Gas compressibility factor Z plotted against pseudo-reduced pressure for a range of pseudo-reduced temperatures."></canvas>
+          <div class="zchart-hud">
+            <div class="zrow"><span>T<sub>pr</sub></span><b id="z-tpr">1.50</b></div>
+            <div class="zrow"><span>P<sub>pr</sub></span><b id="z-ppr">3.00</b></div>
+            <div class="zrow accent"><span>Z</span><b id="z-val">0.000</b></div>
+          </div>
+          <input id="z-slider" type="range" min="1.05" max="3" step="0.01" value="1.5" aria-label="Pseudo-reduced temperature">
+          <p class="zchart-note">Live Dranchuk–Abou-Kassem solution · drag to change T<sub>pr</sub></p>
+        </div>
+      </div>
 
-        function closeModal() {
-            const modal = document.getElementById('project-modal');
-            gsap.to(modal, {
-                opacity: 0, 
-                duration: 0.2, 
-                onComplete: () => {
-                    modal.style.display = 'none';
-                    document.body.style.overflow = 'auto';
-                }
-            });
-        }
+      <div class="feature-copy">
+        <p class="feature-tag">Desktop Engineering Tool · Python</p>
+        <h3 class="feature-title">Z-Factor Calculator</h3>
+        <p class="feature-body">A desktop application that computes the gas compressibility factor (Z) from composition, pressure and temperature — the correction that separates ideal-gas arithmetic from what a real reservoir actually does.</p>
+        <ul class="feature-points">
+          <li>Composition-driven pseudo-critical properties</li>
+          <li>Pressure and temperature sweep</li>
+          <li>Plotted Z behaviour across the operating range</li>
+        </ul>
+        <ul class="tech-tags"><li>Python</li><li>NumPy</li><li>Matplotlib</li></ul>
+      </div>
+    </article>
 
-        function toggleChat() { document.getElementById('chat-window').classList.toggle('active'); }
-        function sendMessage() {
-            const input = document.getElementById('chat-input');
-            const messages = document.getElementById('chat-messages');
-            if (!input.value.trim()) return;
-            const userMsg = document.createElement('div');
-            userMsg.className = 'bg-white text-black self-end p-3 rounded-2xl rounded-br-none max-w-[80%]';
-            userMsg.textContent = input.value;
-            messages.appendChild(userMsg);
-            input.value = '';
-            messages.scrollTop = messages.scrollHeight;
-            setTimeout(() => {
-                const botMsg = document.createElement('div');
-                botMsg.className = 'bg-zinc-800 self-start p-3 rounded-2xl rounded-bl-none max-w-[80%]';
-                botMsg.textContent = "Thanks! Rafik will get back to you soon.";
-                messages.appendChild(botMsg);
-                messages.scrollTop = messages.scrollHeight;
-            }, 1000);
-        }
+    <!-- Other projects -->
+    <div class="project-grid">
+      <article class="project-card" data-project="portfolio" tabindex="0" role="button" aria-label="Open details for Personal Portfolio">
+        <div class="pc-visual">
+          <picture>
+            <source media="(max-width:767px)" srcset="assets/img/Portfolio@m.webp">
+            <img src="assets/img/Portfolio.webp" width="1353" height="631" alt="Screenshot of the personal portfolio site." loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <div class="pc-meta">
+          <span class="pc-tag">Frontend Design</span>
+          <h3>Personal Portfolio</h3>
+          <p>A design study on carrying engineering aesthetics into a modern web experience.</p>
+        </div>
+      </article>
 
-        window.addEventListener('load', () => {
-            initReveals();
-        });
+      <article class="project-card is-upcoming" data-project="luma" tabindex="0" role="button" aria-label="Open details for Luma AI">
+        <div class="pc-visual pc-placeholder"><span class="pc-mono">LUMA AI</span></div>
+        <div class="pc-meta">
+          <span class="pc-tag">Upcoming</span>
+          <h3>Luma AI</h3>
+          <p>In development.</p>
+        </div>
+      </article>
 
-        document.querySelectorAll('a, button, .project-card').forEach(el => {
-            el.addEventListener('mouseenter', () => gsap.to(cursor, { scale: 3, duration: 0.3 }));
-            el.addEventListener('mouseleave', () => gsap.to(cursor, { scale: 1, duration: 0.3 }));
-        });
-    </script>
+      <article class="project-card is-upcoming" data-project="xios" tabindex="0" role="button" aria-label="Open details for Xios">
+        <div class="pc-visual pc-placeholder"><span class="pc-mono">XIOS</span></div>
+        <div class="pc-meta">
+          <span class="pc-tag">Upcoming</span>
+          <h3>Xios</h3>
+          <p>In development.</p>
+        </div>
+      </article>
+
+      <article class="project-card" data-project="zfactor" tabindex="0" role="button" aria-label="Open details for Z-Factor Calculator">
+        <div class="pc-visual">
+          <picture>
+            <source media="(max-width:767px)" srcset="assets/img/Z@m.webp">
+            <img src="assets/img/Z.webp" width="1361" height="726" alt="Screenshot of the Z-Factor Calculator application." loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <div class="pc-meta">
+          <span class="pc-tag">Desktop Engineering</span>
+          <h3>Z-Factor Calculator</h3>
+          <p>Gas compressibility analysis as a standalone desktop tool.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════ ACT 08 — SKILLS ═══════════ -->
+  <section class="act act-skills" id="act-skills" data-act="08" data-act-name="DISCIPLINE" data-depth="0">
+    <header class="section-head">
+      <p class="eyebrow"><span class="idx">08</span>Discipline</p>
+      <h2 class="section-title">Four ways<br>of <em>solving.</em></h2>
+    </header>
+
+    <div class="skill-columns">
+      <div class="skill-col">
+        <div class="sc-head">
+          <svg class="sc-icon" aria-hidden="true"><use href="#i-engineering"/></svg>
+          <h3>Engineering</h3>
+        </div>
+        <ul>
+          <li>CMG</li>
+          <li>MATLAB</li>
+          <li>Python</li>
+        </ul>
+      </div>
+      <div class="skill-col">
+        <div class="sc-head">
+          <svg class="sc-icon" aria-hidden="true"><use href="#i-geology"/></svg>
+          <h3>Geology</h3>
+        </div>
+        <ul>
+          <li>Geology</li>
+        </ul>
+      </div>
+      <div class="skill-col">
+        <div class="sc-head">
+          <svg class="sc-icon" aria-hidden="true"><use href="#i-technology"/></svg>
+          <h3>Technology</h3>
+        </div>
+        <ul>
+          <li>Web Development</li>
+        </ul>
+      </div>
+      <div class="skill-col">
+        <div class="sc-head">
+          <svg class="sc-icon" aria-hidden="true"><use href="#i-cad"/></svg>
+          <h3>SolidWorks</h3>
+        </div>
+        <ul>
+          <li>SolidWorks CAD</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ACT 09 — CONTACT ═══════════ -->
+  <section class="act act-contact" id="act-contact" data-act="09" data-act-name="CONTACT" data-depth="0">
+    <div class="contact-grid">
+      <div class="contact-lead">
+        <p class="eyebrow"><span class="idx">09</span>Contact</p>
+        <h2 class="contact-head">
+          <span class="line"><span>LET'S BUILD</span></span>
+          <span class="line"><span>BELOW THE</span></span>
+          <span class="line"><span><em>SURFACE.</em></span></span>
+        </h2>
+        <p class="contact-body">Whether it's a reservoir engineering problem or a digital project that needs building properly — I'm open to the conversation.</p>
+
+        <ul class="contact-lines">
+          <li><span>Email</span><a href="mailto:lsifer795@gmail.com">lsifer795@gmail.com</a></li>
+          <li><span>Instagram</span><a href="https://www.instagram.com/ixsusix?igsh=NXQza3ozMXZ6cDBr" target="_blank" rel="noopener noreferrer">@ixsusix</a></li>
+          <li><span>Based in</span><b>Bouira, Algeria</b></li>
+        </ul>
+      </div>
+
+      <form id="contact-form" class="contact-form" novalidate>
+        <div class="field">
+          <label for="cf-name">Full name</label>
+          <input id="cf-name" name="name" type="text" required autocomplete="name" placeholder="Your name">
+        </div>
+        <div class="field">
+          <label for="cf-email">Email</label>
+          <input id="cf-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="cf-message">Message</label>
+          <textarea id="cf-message" name="message" rows="5" required placeholder="What are you building?"></textarea>
+        </div>
+        <button type="submit" class="cf-submit">
+          <span>Send message</span>
+          <i class="arrow"></i>
+        </button>
+        <p id="cf-status" class="cf-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer id="footer">
+  <div class="foot-row">
+    <p>© <span id="year">2026</span> Hamimi Rafik Abdelmoula</p>
+    <p>Faculty of Hydrocarbons &amp; Chemistry · University of Boumerdes</p>
+    <a href="#top" data-scroll class="foot-top">Return to surface ↑</a>
+  </div>
+</footer>
+
+<!-- ═══════════ PROJECT MODAL ═══════════ -->
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel">
+    <button class="modal-close" data-close aria-label="Close">✕</button>
+    <div class="modal-visual"><img id="modal-img" alt=""><span class="pc-mono" id="modal-ph"></span></div>
+    <div class="modal-body">
+      <span id="modal-tag" class="pc-tag"></span>
+      <h3 id="modal-title"></h3>
+      <p id="modal-desc"></p>
+      <ul id="modal-tech" class="tech-tags"></ul>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="assets/js/site.js" defer></script>
 </body>
 </html>

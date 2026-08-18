@@ -1,0 +1,1591 @@
+/* ═══════════════════════════════════════════════════════════
+   RAFIK HAMIMI — Petroleum Engineering × Creative Technology
+   Design system + cinematic scroll experience
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 1. TOKENS ────────────────────────────────────────────── */
+:root {
+  /* Surface — near black through graphite */
+  --void:      #050506;
+  --graphite:  #0a0b0d;
+  --charcoal:  #121316;
+  --slate:     #1b1d21;
+  --steel:     #2b2e34;
+
+  /* Ink */
+  --bone:      #e9e5dd;
+  --sand:      #b4a892;
+  --ash:       #74797f;
+  --dim:       #4a4e54;
+
+  /* The single accent — restrained petroleum amber */
+  --amber:     #c1853d;
+  --amber-lo:  #7c552a;
+
+  /* Type */
+  --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --body:    'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --mono:    'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Rhythm */
+  --gut:  clamp(1.25rem, 4vw, 3rem);
+  --pad:  clamp(1.5rem, 6vw, 8rem);
+  --bay:  clamp(6rem, 14vh, 12rem);
+
+  /* Motion */
+  --ease:  cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --maxw: 1560px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--void);
+  color: var(--bone);
+  font-family: var(--body);
+  font-weight: 300;
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body.is-locked { overflow: hidden; }
+
+img, svg, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+
+/* <picture> is a layout box with auto height, which stops `height:100%` on the
+   inner <img> from ever resolving. Taking it out of the box tree lets every
+   art-directed plate size against its own container instead. */
+picture { display: contents; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3, h4, p, figure, blockquote { margin: 0; }
+
+::selection { background: var(--amber); color: var(--void); }
+
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: var(--steel); }
+::-webkit-scrollbar-thumb:hover { background: var(--amber-lo); }
+
+:focus-visible {
+  outline: 1px solid var(--amber);
+  outline-offset: 4px;
+}
+
+/* ── 2. SHARED TYPE ───────────────────────────────────────── */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ash);
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+}
+.eyebrow.center { justify-content: center; }
+.eyebrow .idx {
+  color: var(--amber);
+  position: relative;
+  padding-right: 0.85em;
+}
+.eyebrow .idx::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 50%;
+  width: 1px; height: 0.9em;
+  transform: translateY(-50%);
+  background: var(--steel);
+}
+
+.chapter-head,
+.section-title,
+.pivot-head,
+.contact-head,
+.rafik-name {
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+.chapter-head em,
+.section-title em,
+.pivot-head em,
+.contact-head em,
+.rafik-name em {
+  font-style: normal;
+  color: var(--amber);
+}
+
+.chapter-head { font-size: clamp(2.4rem, 5.6vw, 4.8rem); }
+.section-title { font-size: clamp(2.6rem, 7vw, 6.5rem); }
+
+.chapter-body {
+  max-width: 46ch;
+  color: var(--ash);
+  font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.1rem);
+  line-height: 1.75;
+}
+
+/* Masked line reveal */
+.line {
+  display: block;
+  overflow: hidden;
+}
+.line > span {
+  display: block;
+  will-change: transform;
+}
+
+/* ── 3. PERSISTENT LAYERS ─────────────────────────────────── */
+#journey-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s linear;
+}
+#journey-canvas.is-live { opacity: 1; }
+
+/* Sits between the shader and the content so type always has a floor of
+   contrast to sit on, however bright the geology behind it gets. */
+#scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s linear;
+  /* Weighted to the reading side. The scene is the subject now, so a flat
+     global darkener would only mute the thing it is meant to support. */
+  background:
+    linear-gradient(to right,
+      rgba(5,5,6,0.88) 0%, rgba(5,5,6,0.62) 30%,
+      rgba(5,5,6,0.16) 58%, rgba(5,5,6,0.34) 100%),
+    linear-gradient(to bottom,
+      rgba(5,5,6,0.70) 0%, rgba(5,5,6,0.05) 24%,
+      rgba(5,5,6,0.05) 74%, rgba(5,5,6,0.78) 100%);
+}
+#scrim.is-live { opacity: 1; }
+
+/* Film grain */
+#grain {
+  position: fixed;
+  inset: -150%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 8s steps(10) infinite;
+}
+@keyframes grain {
+  0%,100% { transform: translate(0,0); }
+  10% { transform: translate(-5%,-10%); }
+  20% { transform: translate(-15%,5%); }
+  30% { transform: translate(7%,-25%); }
+  40% { transform: translate(-5%,25%); }
+  50% { transform: translate(-15%,10%); }
+  60% { transform: translate(15%,0); }
+  70% { transform: translate(0,15%); }
+  80% { transform: translate(3%,35%); }
+  90% { transform: translate(-10%,10%); }
+}
+
+#vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(5,5,6,0.55) 100%);
+}
+
+/* Custom cursor */
+#cursor {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 90;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+#cursor span {
+  display: block;
+  width: 9px; height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--bone);
+  transition: transform 0.28s var(--ease);
+}
+#cursor.is-on { opacity: 1; }
+#cursor.is-hot span { transform: scale(3.6); }
+@media (hover: none), (pointer: coarse) { #cursor { display: none; } }
+
+/* ── 4. PRELOADER ─────────────────────────────────────────── */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--void);
+  display: grid;
+  place-items: center;
+}
+.pre-inner { width: min(80vw, 460px); text-align: center; }
+.pre-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ash);
+  margin-bottom: 1.2rem;
+}
+.pre-mark {
+  width: auto;
+  height: clamp(58px, 9vw, 84px);
+  aspect-ratio: 185 / 152;
+  color: var(--bone);
+  margin: 0 auto 1.1rem;
+  overflow: visible;
+}
+.pre-name {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(0.78rem, 2vw, 0.95rem);
+  letter-spacing: 0.42em;
+  margin-bottom: 2rem;
+  color: var(--ash);
+}
+.pre-bar {
+  height: 1px;
+  background: var(--slate);
+  overflow: hidden;
+}
+.pre-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--amber);
+}
+.pre-count {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  color: var(--dim);
+  margin-top: 0.9rem;
+}
+body.is-loaded #preloader { pointer-events: none; }
+
+/* ── 5. NAV ───────────────────────────────────────────────── */
+#nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gut);
+  padding: clamp(1rem, 2.4vw, 1.9rem) var(--pad);
+  transition: background 0.4s, backdrop-filter 0.4s, padding 0.4s;
+}
+#nav.is-stuck {
+  background: rgba(5,5,6,0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-mark { display: flex; align-items: center; gap: 0.7rem; }
+.mark-glyph {
+  width: auto;
+  height: clamp(26px, 2.4vw, 34px);
+  aspect-ratio: 185 / 152;
+  color: var(--bone);
+  overflow: visible;
+  transition: color 0.4s var(--ease), transform 0.6s var(--ease);
+}
+.nav-mark:hover .mark-glyph { color: var(--amber); transform: translateY(-1px); }
+.mark-text {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+.nav-links { display: flex; gap: clamp(1.2rem, 2.6vw, 2.6rem); }
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ash);
+  position: relative;
+  padding-bottom: 3px;
+  transition: color 0.3s;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%; height: 1px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease);
+}
+.nav-links a:hover { color: var(--bone); }
+.nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+.nav-cta {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: 1px solid var(--steel);
+  padding: 0.7em 1.4em;
+  border-radius: 100px;
+  transition: border-color 0.35s, color 0.35s, background 0.35s;
+}
+.nav-cta:hover { border-color: var(--amber); color: var(--amber); }
+
+#nav-toggle { display: none; width: 26px; height: 18px; position: relative; }
+#nav-toggle i {
+  position: absolute; left: 0;
+  width: 100%; height: 1px;
+  background: var(--bone);
+  transition: transform 0.4s var(--ease), opacity 0.3s;
+}
+#nav-toggle i:first-child { top: 4px; }
+#nav-toggle i:last-child { bottom: 4px; }
+#nav-toggle[aria-expanded="true"] i:first-child { transform: translateY(4px) rotate(45deg); }
+#nav-toggle[aria-expanded="true"] i:last-child { transform: translateY(-4px) rotate(-45deg); }
+
+#mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 79;
+  background: var(--void);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: var(--pad);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s var(--ease);
+}
+#mobile-menu.is-open { opacity: 1; pointer-events: auto; }
+#mobile-menu a {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 9vw, 3rem);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  padding: 0.18em 0;
+  border-bottom: 1px solid var(--charcoal);
+}
+
+/* ── 6. DEPTH HUD ─────────────────────────────────────────── */
+#hud {
+  /* Bottom-right: the left edge is the reading column for every headline on
+     the site, and a fixed readout there collided with them at each section
+     boundary. */
+  position: fixed;
+  right: var(--pad);
+  bottom: clamp(1.4rem, 4vh, 2.8rem);
+  text-align: right;
+  z-index: 70;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+#hud.is-on { opacity: 1; }
+.hud-act { display: flex; align-items: center; justify-content: flex-end; gap: 0.7em; color: var(--ash); }
+.hud-act #hud-index { color: var(--amber); }
+.hud-act i { width: 18px; height: 1px; background: var(--steel); }
+.hud-depth {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.4em;
+  margin-top: 0.5em;
+}
+.hud-depth b {
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--bone);
+  font-variant-numeric: tabular-nums;
+}
+.hud-depth em { font-style: normal; color: var(--dim); font-size: 0.58rem; }
+
+/* ── 7. LAYOUT SHELL ──────────────────────────────────────── */
+main { position: relative; z-index: 10; }
+
+.act {
+  position: relative;
+  padding: var(--bay) var(--pad);
+  /* keep anchored headings clear of the fixed nav */
+  scroll-margin-top: 5rem;
+}
+
+.section-head { margin-bottom: clamp(3rem, 8vh, 6rem); }
+.section-head .eyebrow { margin-bottom: 1.4rem; }
+
+/* ── 8. ACT 00 — SURFACE / HERO ───────────────────────────── */
+.act-surface {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.surface-plate {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.surface-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  will-change: transform;
+}
+.surface-fade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, rgba(5,5,6,0.55) 0%, transparent 26%, transparent 58%, var(--void) 100%),
+    linear-gradient(to right, rgba(5,5,6,0.6) 0%, transparent 46%);
+}
+
+.hero {
+  max-width: var(--maxw);
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 0 clamp(2rem, 6vh, 5rem);
+}
+/* The signature leads the lockup — it is the personal mark, so the
+   typographic name sits under it rather than competing with it. */
+.hero-mark {
+  width: auto;
+  height: clamp(84px, 13vw, 168px);
+  aspect-ratio: 185 / 152;
+  color: var(--bone);
+  overflow: visible;
+  margin-bottom: clamp(0.6rem, 2vh, 1.4rem);
+  filter: drop-shadow(0 6px 26px rgba(5, 5, 6, 0.7));
+}
+.hero-discipline {
+  font-family: var(--mono);
+  font-size: clamp(0.6rem, 0.5rem + 0.34vw, 0.76rem);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--sand);
+  display: flex;
+  align-items: center;
+  gap: clamp(0.8em, 2vw, 1.4em);
+  margin-bottom: clamp(1.1rem, 3vh, 2rem);
+}
+.hero-discipline .rule {
+  width: clamp(24px, 5vw, 64px);
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--amber));
+  display: inline-block;
+  flex: none;
+}
+.hero-discipline .rule:last-child {
+  background: linear-gradient(to left, transparent, var(--amber));
+}
+.hero-name {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2.1rem, 8.2vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  margin-bottom: clamp(0.7rem, 2vh, 1.2rem);
+}
+.hero-statement {
+  max-width: 40ch;
+  color: var(--sand);
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.3rem);
+  line-height: 1.6;
+}
+
+.hero-foot {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(1.4rem, 4vh, 2.8rem);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gut);
+}
+.coord {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.7;
+}
+.coord b { display: block; font-weight: 400; color: var(--sand); }
+.coord em { font-style: normal; color: var(--dim); font-size: 0.55rem; }
+.coord.right { text-align: right; }
+
+.scroll-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ash);
+  transition: color 0.3s;
+}
+.scroll-cue:hover { color: var(--bone); }
+.cue-line {
+  width: 1px;
+  height: clamp(38px, 7vh, 66px);
+  background: linear-gradient(to bottom, var(--amber), transparent);
+  position: relative;
+  overflow: hidden;
+}
+.cue-line::after {
+  content: '';
+  position: absolute;
+  top: -100%; left: 0;
+  width: 100%; height: 100%;
+  background: var(--bone);
+  animation: cueRun 2.4s var(--ease-io) infinite;
+}
+@keyframes cueRun {
+  0% { top: -100%; } 60%,100% { top: 100%; }
+}
+
+/* Hide HUD/coords on the smallest screens to protect the type */
+@media (max-width: 700px) {
+  .hero-foot { justify-content: center; }
+  .coord { display: none; }
+}
+
+/* ── 9. THE JOURNEY — pinned chapters ─────────────────────── */
+#journey-track { position: relative; }
+
+/* Generous height so one chapter has fully left before the next headline
+   arrives — without it, two 6rem display lines share the viewport. */
+.chapter {
+  /* Held near one viewport so the whole composition — copy plus its
+     instrument — is on screen at once. Taller chapters let the
+     annotation drift out of frame while the scene stayed put. */
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-top: clamp(5rem, 11vh, 7.5rem);
+  padding-bottom: clamp(4rem, 10vh, 7rem);
+}
+.chapter-stage {
+  position: relative;
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: center;
+}
+.chapter-copy .eyebrow { margin-bottom: 1.6rem; }
+.chapter-copy .chapter-head { margin-bottom: 1.8rem; }
+
+/* ACT 01 — descent */
+#act-descent .chapter-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
+  align-items: center;
+}
+
+
+.formation-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.4rem, 3.4vh, 2.4rem);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding-left: 1.4rem;
+  border-left: 1px solid var(--charcoal);
+}
+.formation-rail li {
+  position: relative;
+  opacity: 0.42;
+  transition: opacity 0.55s var(--ease);
+}
+.formation-rail li.is-live { opacity: 1; }
+.fr-tick {
+  position: absolute;
+  left: -1.4rem;
+  top: 0.42em;
+  width: 0.75rem;
+  height: 1px;
+  background: var(--steel);
+  transition: background 0.55s, width 0.55s var(--ease);
+}
+.formation-rail li.is-live .fr-tick { background: var(--amber); width: 1.15rem; }
+.formation-rail li.is-live b { color: var(--amber); }
+.formation-rail b { display: block; font-weight: 400; color: var(--bone); }
+.formation-rail em { font-style: normal; color: var(--ash); font-size: 0.53rem; }
+
+
+/* ACT 02 — reservoir */
+#act-reservoir .chapter-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr);
+  grid-template-areas:
+    'copy  key'
+    'data  data';
+  align-items: center;
+  row-gap: clamp(1.8rem, 4.5vh, 3rem);
+}
+#act-reservoir .chapter-copy { grid-area: copy; }
+
+
+.petro-data {
+  grid-area: data;
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.6rem, 4vw, 3.4rem);
+  border-top: 1px solid var(--charcoal);
+  padding-top: 1.6rem;
+}
+.petro-data dt {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ash);
+  margin-bottom: 0.35rem;
+}
+.petro-data dd { display: flex; align-items: baseline; gap: 0.3em; }
+.petro-data b {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.8rem, 4vw, 2.9rem);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.petro-data em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--amber);
+}
+
+/* ACT 03 — flow */
+#act-flow .chapter-stage {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 640px;
+  margin-inline: 0;
+}
+/* This plate is the payoff of the flow chapter — fluid crossing into the
+   wellbore — so it gets the width and the exposure to carry it. */
+
+.darcy {
+  margin-top: clamp(2rem, 5vh, 3rem);
+  border-left: 1px solid var(--steel);
+  padding-left: 1.4rem;
+}
+.darcy-eq {
+  font-family: var(--mono);
+  font-size: clamp(1rem, 2.4vw, 1.4rem);
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  color: var(--bone);
+}
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  text-align: center;
+  vertical-align: middle;
+}
+.frac i:first-child {
+  font-style: normal;
+  border-bottom: 1px solid var(--amber);
+  padding: 0 0.5em 0.15em;
+}
+.frac i:last-child { font-style: normal; padding: 0.15em 0.5em 0; color: var(--sand); }
+.darcy-note {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-top: 1rem;
+}
+
+/* ── 10. ACT 04 — PRODUCTION ──────────────────────────────── */
+.act-production {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.prod-plate { position: absolute; inset: 0; z-index: -2; }
+.prod-plate img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  opacity: 0.75;
+  will-change: transform;
+}
+.act-production::before {
+  content: '';
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to bottom, var(--void) 0%, transparent 30%, transparent 55%, rgba(5,5,6,0.94) 100%),
+    linear-gradient(to right, rgba(5,5,6,0.75) 0%, transparent 55%);
+}
+.prod-copy {
+  max-width: var(--maxw);
+  width: 100%;
+  margin: 0 auto;
+}
+.prod-copy .eyebrow { margin-bottom: 1.5rem; }
+.prod-copy .chapter-head { margin-bottom: 1.6rem; }
+
+.flow-diagram {
+  max-width: var(--maxw);
+  width: 100%;
+  margin: clamp(3rem, 9vh, 6rem) auto 0;
+}
+.flow-diagram svg { width: 100%; height: auto; overflow: visible; }
+.fd-line {
+  fill: none;
+  stroke: var(--steel);
+  stroke-width: 1.4;
+  stroke-linecap: square;
+}
+.fd-gas   { stroke: var(--sand); }
+.fd-oil   { stroke: var(--amber); }
+.fd-water { stroke: #4a6470; }
+.fd-box {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 1.4;
+}
+.fd-node { fill: var(--amber); }
+.fd-labels text {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  fill: var(--ash);
+}
+
+/* ── 11. ACT 05 — PIVOT ───────────────────────────────────── */
+.act-pivot {
+  min-height: 92svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: clamp(1.6rem, 4vh, 2.6rem);
+  border-top: 1px solid var(--charcoal);
+}
+.pivot-head {
+  font-size: clamp(1.9rem, 5.6vw, 4.6rem);
+  line-height: 1.06;
+  max-width: 20ch;
+}
+.pivot-body {
+  max-width: 54ch;
+  color: var(--ash);
+  font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.1rem);
+}
+
+/* ── 12. ACT 06 — RAFIK ───────────────────────────────────── */
+.rafik-grid {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: center;
+}
+/* A profile card, deliberately framed and captioned. Grayscale is dropped —
+   it only muddied a stylised avatar — and the frame supplies the structure a
+   full-bleed portrait would otherwise have given the column. */
+.rafik-portrait {
+  position: relative;
+  will-change: transform;
+  max-width: 400px;
+}
+.rp-frame {
+  position: relative;
+  border: 1px solid rgba(233, 229, 221, 0.10);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 78%, rgba(193,133,61,0.10), transparent 70%),
+    linear-gradient(170deg, var(--charcoal), var(--graphite));
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+  display: grid;
+  place-items: end center;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+.rp-frame::after {
+  content: '';
+  position: absolute;
+  left: 12%; right: 12%; bottom: clamp(1.4rem, 3vw, 2.4rem);
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(233,229,221,0.16), transparent);
+}
+.rafik-portrait img {
+  width: auto;
+  max-height: 100%;
+  object-fit: contain;
+  filter: contrast(1.04) saturate(0.88);
+}
+.rafik-portrait figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.rafik-portrait figcaption b { font-weight: 400; color: var(--sand); }
+.rafik-portrait figcaption em { font-style: normal; color: var(--dim); font-size: 0.53rem; }
+
+.rafik-copy .eyebrow { margin-bottom: 1.5rem; }
+.rafik-name {
+  font-size: clamp(2.2rem, 5.4vw, 4.6rem);
+  margin-bottom: 1.6rem;
+}
+.rafik-lead {
+  font-size: clamp(1.05rem, 1rem + 0.4vw, 1.4rem);
+  line-height: 1.55;
+  color: var(--bone);
+  max-width: 34ch;
+  margin-bottom: 1.2rem;
+}
+.rafik-body { color: var(--ash); max-width: 50ch; }
+
+.rafik-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.4rem, 4vw, 3rem);
+  margin-top: clamp(2rem, 5vh, 3rem);
+  border-top: 1px solid var(--charcoal);
+  padding-top: 1.6rem;
+}
+.rafik-facts b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  letter-spacing: -0.03em;
+  color: var(--amber);
+}
+.rafik-facts em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+/* ── 13. ACT 07 — PROJECTS ────────────────────────────────── */
+.act-projects { border-top: 1px solid var(--charcoal); }
+.act-projects > * { max-width: var(--maxw); margin-inline: auto; }
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: center;
+  padding-bottom: clamp(4rem, 10vh, 7rem);
+  border-bottom: 1px solid var(--charcoal);
+  margin-bottom: clamp(4rem, 10vh, 7rem);
+}
+
+.zchart {
+  position: relative;
+  background: linear-gradient(180deg, var(--graphite), var(--void));
+  border: 1px solid var(--charcoal);
+  border-radius: 3px;
+  padding: clamp(1.2rem, 3vw, 2rem);
+}
+#z-canvas { width: 100%; aspect-ratio: 16 / 11; }
+.zchart-hud {
+  position: absolute;
+  top: clamp(1.2rem, 3vw, 2rem);
+  right: clamp(1.2rem, 3vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: right;
+}
+.zrow { display: flex; gap: 0.7em; justify-content: flex-end; align-items: baseline; }
+.zrow span { color: var(--dim); }
+.zrow b { font-weight: 400; color: var(--sand); font-variant-numeric: tabular-nums; }
+.zrow.accent b { color: var(--amber); font-size: 0.95rem; }
+
+#z-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1px;
+  background: var(--steel);
+  margin-top: 1.4rem;
+  cursor: ew-resize;
+}
+#z-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--amber);
+  cursor: ew-resize;
+}
+#z-slider::-moz-range-thumb {
+  width: 13px; height: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--amber);
+  cursor: ew-resize;
+}
+.zchart-note {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-top: 0.8rem;
+}
+
+.feature-tag,
+.pc-tag {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.feature-title {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(1.9rem, 4.4vw, 3.4rem);
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-transform: uppercase;
+  margin: 1rem 0 1.3rem;
+}
+.feature-body { color: var(--ash); max-width: 44ch; }
+.feature-points {
+  margin: 1.8rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.feature-points li {
+  position: relative;
+  padding-left: 1.5rem;
+  font-size: 0.9rem;
+  color: var(--sand);
+}
+.feature-points li::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0.62em;
+  width: 8px; height: 1px;
+  background: var(--amber);
+}
+
+.tech-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tech-tags li {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ash);
+  border: 1px solid var(--steel);
+  border-radius: 100px;
+  padding: 0.5em 1em;
+}
+
+.project-grid {
+  display: grid;
+  /* 260px lets all four sit on one row at desktop width; at 290 the last
+     card fell to a second row on its own. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: clamp(1.4rem, 3vw, 2.4rem);
+}
+.project-card { cursor: pointer; }
+.pc-visual {
+  overflow: hidden;
+  border-radius: 2px;
+  aspect-ratio: 16 / 10;
+  background: var(--charcoal);
+  border: 1px solid var(--charcoal);
+}
+.pc-visual img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  /* App screenshots are light-on-white and punched a bright hole in the
+     dark grid; they sit back until hovered, then come up in full colour. */
+  filter: grayscale(1) brightness(0.42) contrast(1.08);
+  transition: transform 0.9s var(--ease), filter 0.7s var(--ease);
+}
+.project-card:hover .pc-visual img,
+.project-card:focus-visible .pc-visual img {
+  transform: scale(1.05);
+  filter: grayscale(0) brightness(1);
+}
+.pc-meta { padding-top: 1.2rem; }
+.pc-meta h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  margin: 0.5rem 0 0.5rem;
+}
+.pc-meta p { color: var(--ash); font-size: 0.86rem; max-width: 34ch; }
+
+/* ── 14. ACT 08 — SKILLS ──────────────────────────────────── */
+.act-skills { border-top: 1px solid var(--charcoal); }
+.act-skills > * { max-width: var(--maxw); margin-inline: auto; }
+
+.skill-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: clamp(2rem, 5vw, 4rem);
+}
+.skill-col { border-top: 1px solid var(--steel); padding-top: 1.6rem; }
+.sc-head { display: flex; align-items: baseline; gap: 0.9rem; margin-bottom: 1.6rem; }
+.sc-num {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--amber);
+}
+.sc-head h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+.skill-col ul { display: flex; flex-direction: column; }
+.skill-col li {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--charcoal);
+  font-size: 0.92rem;
+  color: var(--sand);
+  transition: color 0.35s, padding-left 0.45s var(--ease);
+}
+.skill-col li:hover { color: var(--bone); padding-left: 0.7rem; }
+
+/* ── 15. ACT 09 — CONTACT ─────────────────────────────────── */
+.act-contact { border-top: 1px solid var(--charcoal); }
+.contact-grid {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(3rem, 7vw, 7rem);
+  align-items: start;
+}
+.contact-lead .eyebrow { margin-bottom: 1.8rem; }
+.contact-head {
+  font-size: clamp(2.4rem, 7.6vw, 6.4rem);
+  margin-bottom: 1.8rem;
+}
+.contact-body { color: var(--ash); max-width: 40ch; margin-bottom: clamp(2rem, 5vh, 3rem); }
+
+.contact-lines { display: flex; flex-direction: column; }
+.contact-lines li {
+  display: flex;
+  align-items: baseline;
+  gap: 1.4rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--charcoal);
+}
+.contact-lines span {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--dim);
+  min-width: 5.5rem;
+}
+.contact-lines a, .contact-lines b {
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--bone);
+  position: relative;
+  transition: color 0.3s;
+}
+.contact-lines a::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: -3px;
+  width: 100%; height: 1px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease);
+}
+.contact-lines a:hover { color: var(--amber); }
+.contact-lines a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+.contact-form { display: flex; flex-direction: column; gap: 1.4rem; }
+.field { display: flex; flex-direction: column; gap: 0.55rem; }
+.field label {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.field input, .field textarea {
+  font-family: var(--body);
+  font-size: 0.95rem;
+  color: var(--bone);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--steel);
+  padding: 0.85rem 0;
+  transition: border-color 0.4s;
+  resize: vertical;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--dim); }
+.field input:focus, .field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--amber);
+}
+.field.is-bad input, .field.is-bad textarea { border-bottom-color: #a4523c; }
+
+.cf-submit {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--void);
+  background: var(--bone);
+  border-radius: 100px;
+  padding: 1.15em 2em;
+  margin-top: 0.6rem;
+  transition: background 0.4s, gap 0.4s var(--ease), color 0.4s;
+}
+.cf-submit:hover { background: var(--amber); gap: 1.6rem; }
+.arrow {
+  width: 16px; height: 1px;
+  background: currentColor;
+  position: relative;
+}
+.arrow::after {
+  content: '';
+  position: absolute;
+  right: 0; top: -3px;
+  width: 7px; height: 7px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.cf-status {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--amber);
+  min-height: 1.2em;
+}
+
+/* ── 16. FOOTER ───────────────────────────────────────────── */
+#footer {
+  position: relative;
+  z-index: 10;
+  border-top: 1px solid var(--charcoal);
+  padding: clamp(2.5rem, 6vh, 4rem) var(--pad);
+  background: var(--void);
+}
+.foot-row {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.4rem;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.foot-top { transition: color 0.3s; }
+.foot-top:hover { color: var(--amber); }
+
+/* ── 17. MODAL ────────────────────────────────────────────── */
+#modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: var(--gut);
+}
+#modal[hidden] { display: none; }
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5,5,6,0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.modal-panel {
+  position: relative;
+  width: min(960px, 100%);
+  max-height: 88svh;
+  overflow-y: auto;
+  background: var(--graphite);
+  border: 1px solid var(--steel);
+  border-radius: 3px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.modal-visual { background: var(--charcoal); }
+.modal-visual img { width: 100%; height: 100%; object-fit: cover; min-height: 240px; }
+.modal-body { padding: clamp(1.6rem, 4vw, 3rem); display: flex; flex-direction: column; gap: 1rem; }
+.modal-body h3 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(1.5rem, 3.4vw, 2.4rem);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.modal-body p { color: var(--ash); }
+.modal-close {
+  position: absolute;
+  top: 0.9rem; right: 0.9rem;
+  z-index: 2;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: rgba(5,5,6,0.7);
+  border: 1px solid var(--steel);
+  font-size: 0.8rem;
+  transition: background 0.3s, color 0.3s;
+}
+.modal-close:hover { background: var(--bone); color: var(--void); }
+
+/* ── 18. REVEAL BASE STATE ────────────────────────────────────
+   Scoped to .has-js so the page degrades to fully visible content
+   when scripting is unavailable. */
+.has-js [data-reveal] { opacity: 0; transform: translateY(26px); }
+.has-js .line > span { transform: translateY(105%); }
+body.no-motion [data-reveal],
+body.no-motion .line > span { opacity: 1 !important; transform: none !important; }
+
+/* ── 19. RESPONSIVE ───────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .nav-links { display: none; }
+  #nav-toggle { display: block; }
+  .nav-cta { display: none; }
+
+  #act-descent .chapter-stage { grid-template-columns: 1fr; }
+  #act-reservoir .chapter-stage {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'copy' 'key' 'data';
+  }
+
+  .feature { grid-template-columns: 1fr; }
+  .rafik-grid { grid-template-columns: 1fr; }
+  .rafik-portrait { max-width: 380px; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .modal-panel { grid-template-columns: 1fr; }
+
+}
+
+@media (max-width: 700px) {
+  #hud { display: none; }
+  .hero-name { line-height: 0.92; }
+  .chapter { min-height: auto; }
+  .act-production { min-height: 88svh; }
+  .contact-lines li { flex-direction: column; gap: 0.3rem; }
+  .foot-row { flex-direction: column; align-items: flex-start; text-align: left; }
+  .skill-columns { gap: 1.6rem; }
+}
+
+/* ── 20. REDUCED MOTION ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  #grain { animation: none; }
+  .cue-line::after { animation: none; }
+  #journey-canvas { display: none; }
+}
+
+/* ── 21. SUBSURFACE ANNOTATION LAYERS ─────────────────────────
+   The WebGL scene is now the subject rather than a backdrop, so each
+   chapter carries a small instrument that labels what is on screen.
+   These read as engineering annotation, not decoration. */
+
+/* Reservoir — which fluid sits where in the pore space */
+.phase-key {
+  grid-area: key;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.phase-key li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'dot name' 'dot note';
+  column-gap: 0.85rem;
+  align-items: center;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--charcoal);
+}
+.phase-key i {
+  grid-area: dot;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  align-self: start;
+  margin-top: 0.25em;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.10), 0 0 14px currentColor;
+}
+.phase-key b { grid-area: name; font-weight: 400; color: var(--bone); }
+.phase-key em {
+  grid-area: note;
+  font-style: normal;
+  font-size: 0.53rem;
+  letter-spacing: 0.12em;
+  color: var(--ash);
+  text-transform: none;
+  text-shadow: 0 1px 6px rgba(5,5,6,0.9);
+}
+.pk-gas   i { background: var(--sand);  color: rgba(180,168,146,0.45); }
+.pk-oil   i { background: var(--amber); color: rgba(193,133,61,0.55); }
+.pk-water i { background: #3a5560;      color: rgba(58,85,96,0.5); }
+
+/* Flow — the production chain, pinned beside the live cross-section */
+.flow-key {
+  position: absolute;
+  right: var(--pad);
+  top: 44%;
+  transform: translateY(-50%);
+  z-index: 2;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.fk-up {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--amber);
+  margin-bottom: 1.6rem;
+}
+.fk-up i {
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(to top, transparent, var(--amber));
+  position: relative;
+}
+.fk-up i::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -3px;
+  width: 7px; height: 7px;
+  border-top: 1px solid var(--amber);
+  border-left: 1px solid var(--amber);
+  transform: rotate(45deg);
+}
+.fk-chain { display: flex; flex-direction: column; gap: 1.15rem; }
+.fk-chain li {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  color: var(--sand);
+}
+.fk-chain li::after {
+  content: '';
+  position: absolute;
+  left: 0.32rem;
+  top: 1.55em;
+  width: 1px;
+  height: 0.75rem;
+  background: var(--steel);
+}
+.fk-chain li:last-child::after { display: none; }
+.fk-n { color: var(--amber); }
+.fk-legend {
+  display: flex;
+  gap: 1.2rem;
+  margin-top: 1.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--charcoal);
+  font-size: 0.55rem;
+}
+.fk-legend span { display: flex; align-items: center; gap: 0.45rem; color: var(--dim); }
+.fk-legend span::before {
+  content: '';
+  width: 14px; height: 2px;
+  border-radius: 2px;
+}
+.fk-oil::before { background: var(--amber); }
+.fk-gas::before { background: var(--sand); }
+
+/* ── 22. UPCOMING PROJECT CARDS ───────────────────────────────
+   No screenshot exists yet, so the tile states the name plainly
+   instead of dressing up an empty frame. */
+.pc-placeholder,
+.modal-visual.is-empty {
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(-45deg,
+      rgba(255,255,255,0.018) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, var(--charcoal), var(--graphite));
+  border: 1px solid var(--charcoal);
+}
+.pc-mono {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--dim);
+  transition: color 0.5s var(--ease);
+}
+.project-card:hover .pc-mono,
+.project-card:focus-visible .pc-mono { color: var(--amber); }
+.modal-visual.is-empty { min-height: 240px; }
+.modal-visual.is-empty .pc-mono { font-size: 0.8rem; }
+.modal-visual.is-empty img { display: none; }
+.modal-visual:not(.is-empty) #modal-ph { display: none; }
+
+.project-card.is-upcoming .pc-tag { color: var(--ash); }
+.project-card.is-upcoming .pc-tag::before {
+  content: '';
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--ash);
+  margin-right: 0.6em;
+  vertical-align: middle;
+}
+
+/* ── 23. DISCIPLINE ICONS ─────────────────────────────────────
+   Drawn in the same 24x24 / 1.6px stroke language the rest of the
+   UI uses, so they sit with the type rather than on top of it. */
+.sc-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--amber);
+  transition: transform 0.5s var(--ease);
+}
+.skill-col:hover .sc-icon { transform: translateY(-2px); }
+.sc-head { align-items: center; gap: 0.85rem; }
+
+/* ── 24. RESPONSIVE OVERRIDES FOR THE ANNOTATION LAYERS ───────
+   These must come last: the component rules above are declared after the
+   main responsive block, so overrides placed there lost on source order
+   and the flow key stayed pinned on top of the copy on mobile. */
+@media (max-width: 1024px) {
+  /* .chapter is a flex row; once the key leaves absolute positioning it
+     becomes a second flex item and sits beside the copy, crushing it. */
+  #act-flow {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+  }
+  #act-flow .chapter-stage { max-width: none; }
+
+  /* From pinned rail to a strip that sits under the copy. */
+  .flow-key {
+    position: static;
+    transform: none;
+    margin: clamp(2rem, 5vh, 3rem) auto 0;
+    max-width: var(--maxw);
+    padding-inline: var(--pad);
+  }
+  .fk-up { margin-bottom: 1.1rem; }
+  .fk-chain {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.6rem;
+  }
+  .fk-chain li::after { display: none; }
+  .fk-legend { margin-top: 1.2rem; }
+}
+
+@media (max-width: 700px) {
+  .fk-chain { gap: 0.6rem 1.1rem; }
+  .fk-chain li { font-size: 0.55rem; }
+  .phase-key { gap: 0.9rem; }
+}
+
+/* The desktop scrim is weighted to the left because the copy lives there.
+   On narrow screens the copy spans the full width, so it has to be weighted
+   vertically instead or the body text competes with the bore behind it. */
+@media (max-width: 1024px) {
+  #scrim {
+    background: linear-gradient(to bottom,
+      rgba(5,5,6,0.88) 0%,
+      rgba(5,5,6,0.72) 38%,
+      rgba(5,5,6,0.40) 62%,
+      rgba(5,5,6,0.86) 100%);
+  }
+}
